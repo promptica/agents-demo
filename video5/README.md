@@ -150,5 +150,7 @@ echo '{"tool_name":"Bash","tool_input":{"command":"./bin/crm рассылка --
 ## Видео
 
 Пятая часть серии «Как устроены ИИ-агенты» — про Skills и Hooks: почему промпт это
-пожелание, навык это процедура, а хук это гарантия. Канал:
-<https://www.youtube.com/@promptica>, Telegram: <https://t.me/promptica>.
+пожелание, навык это процедура, а хук это гарантия.
+
+Плейлист серии: <https://www.youtube.com/playlist?list=PLHaRF9gClK68>,
+Telegram: <https://t.me/promptica>.

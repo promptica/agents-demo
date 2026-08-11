@@ -25,7 +25,8 @@ Claude Code спросит, доверяете ли вы ей: **надо отв
 из `.claude/settings.json` и хуки не применяются, а вместе с ними и `allowed-tools`
 навыка. Подробности — в README самого стенда.
 
-## Каналы
+## Где смотреть
 
-- YouTube: <https://www.youtube.com/@promptica>
+- Плейлист серии «Как устроены ИИ-агенты»:
+  <https://www.youtube.com/playlist?list=PLHaRF9gClK68>
 - Telegram: <https://t.me/promptica>
