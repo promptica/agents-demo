@@ -6,7 +6,6 @@
     "allow": [
       "Read(//**)",
       "Grep(//**)",
-      "Glob(//**)",
       "Bash(python3:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
