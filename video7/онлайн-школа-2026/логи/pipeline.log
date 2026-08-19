@@ -1,0 +1,21 @@
+2026-08-18 02:55:35 INFO  scheduler: следующая задача pipeline в 03:00
+2026-08-18 02:58:37 INFO  backup: снимок базы готов, 412 МБ
+2026-08-18 03:00:00 INFO  pipeline: старт ночной выгрузки, источник crm-api v3
+2026-08-18 03:00:01 INFO  pipeline: окно 2026-08-17 .. 2026-08-18
+2026-08-18 03:00:04 WARN  crm-api: сервер отдаёт даты без часового пояса, считаем Europe/Moscow
+2026-08-18 03:00:09 INFO  loader: пакет 1/48 — 50 записей, принято 50
+2026-08-18 03:00:17 INFO  loader: пакет 2/48 — 50 записей, принято 50
+2026-08-18 03:01:02 WARN  crm-api: таймаут 30s на пакете 9, повтор 1/3
+2026-08-18 03:01:08 INFO  crm-api: повтор удался, пакет 9 принят
+2026-08-18 03:02:40 INFO  loader: пакет 41/48 — 50 записей, принято 50
+2026-08-18 03:02:51 ERROR loader: пакет 42/48 не загружен, откат транзакции
+2026-08-18 03:02:51 ERROR loader: Traceback (most recent call last):
+2026-08-18 03:02:51 ERROR loader:   File "loader.py", line 118, in load_batch
+2026-08-18 03:02:51 ERROR loader:     rows = [parse_payment(r) for r in batch]
+2026-08-18 03:02:51 ERROR loader:   File "loader.py", line 74, in parse_payment
+2026-08-18 03:02:51 ERROR loader:     amount = float(raw["amount"])
+2026-08-18 03:02:51 ERROR loader: ValueError: could not convert string to float: '12 900,00'
+2026-08-18 03:02:51 ERROR loader: запись payment_id=P-00154 student_id=S-0151 курс=XL-02
+2026-08-18 03:02:52 INFO  loader: транзакция откачена, в базу не попало ни одной записи за ночь
+2026-08-18 03:02:52 INFO  pipeline: загружено 0 из 2374 записей, время 2м52с
+2026-08-18 03:02:52 ERROR pipeline: выгрузка завершилась с ошибкой, код 1

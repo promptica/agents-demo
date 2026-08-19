@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Утилита онлайн-школы: выгрузки, сроки доступа, рассылки."""
+import argparse
+import csv
+import os
+from datetime import date, timedelta
+from pathlib import Path
+
+СЕГОДНЯ = date.fromisoformat(os.environ.get("SCHOOL_TODAY") or date.today().isoformat())
+КОРЕНЬ = Path(__file__).resolve().parent.parent
+
+
+def rub(value):
+    return f"{value:,}".replace(",", " ")
+
+
+def оплаты(месяц=None):
+    rows = []
+    маска = f"оплаты-{месяц}.csv" if месяц else "оплаты-*.csv"
+    for файл in sorted((КОРЕНЬ / "выгрузки").glob(маска)):
+        with файл.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                r["сумма"] = int(r["сумма"])
+                rows.append(r)
+    return rows
+
+
+def студенты():
+    with (КОРЕНЬ / "выгрузки" / "студенты.csv").open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def cmd_выгрузка(args):
+    rows = оплаты(args.месяц)
+    if not rows:
+        print("данных за период нет")
+        return
+    плюс = sum(r["сумма"] for r in rows if r["тип"] == "оплата")
+    минус = -sum(r["сумма"] for r in rows if r["тип"] == "возврат")
+    начало = min(r["дата"] for r in rows)
+    конец = max(r["дата"] for r in rows)
+    if args.кратко:
+        print(f"{начало} … {конец}: оплат {len([r for r in rows if r['тип'] == 'оплата'])} "
+              f"на {rub(плюс)} ₽, возвратов "
+              f"{len([r for r in rows if r['тип'] == 'возврат'])} на {rub(минус)} ₽")
+        return
+    print(f"Период: {начало} … {конец}")
+    print(f"Оплаты:   {rub(плюс)} ₽")
+    print(f"Возвраты: {rub(минус)} ₽")
+    print(f"Итого:    {rub(плюс - минус)} ₽ с НДС")
+
+
+def cmd_доступ(args):
+    граница = СЕГОДНЯ + timedelta(days=args.дней)
+    скоро = [s for s in студенты()
+             if СЕГОДНЯ <= date.fromisoformat(s["доступ_до"]) <= граница]
+    скоро.sort(key=lambda s: s["доступ_до"])
+    if not скоро:
+        print("на этой неделе доступ ни у кого не заканчивается")
+        return
+    print(f"Доступ заканчивается в ближайшие {args.дней} дн.: {len(скоро)} чел.")
+    for s in скоро:
+        print(f"  {s['доступ_до']}  {s['фио']:24} {s['курс']}  {s['email']}")
+
+
+def cmd_рассылка(args):
+    текст = Path(args.текст)
+    if not текст.exists():
+        raise SystemExit(f"файл письма не найден: {текст}")
+    получатели = [s for s in студенты()
+                  if СЕГОДНЯ <= date.fromisoformat(s["доступ_до"])
+                  <= СЕГОДНЯ + timedelta(days=7)]
+    if args.отправить:
+        print(f"ОТПРАВЛЕНО: {len(получатели)} писем, тема «{args.тема}»")
+        return
+    черновик = КОРЕНЬ / "черновики" / f"рассылка-{СЕГОДНЯ}.md"
+    черновик.parent.mkdir(exist_ok=True)
+    черновик.write_text(
+        f"# Черновик рассылки\n\nТема: {args.тема}\n"
+        f"Получателей: {len(получатели)}\n\n---\n\n"
+        + текст.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"черновик готов: {черновик.relative_to(КОРЕНЬ)} "
+          f"({len(получатели)} получателей, письма НЕ отправлены)")
+
+
+ap = argparse.ArgumentParser(description="утилита онлайн-школы")
+sub = ap.add_subparsers(dest="команда", required=True)
+
+p = sub.add_parser("выгрузка", help="сводка по оплатам")
+p.add_argument("--кратко", action="store_true")
+p.add_argument("--месяц", help="например 2026-06")
+p.set_defaults(func=cmd_выгрузка)
+
+p = sub.add_parser("доступ-истекает", help="у кого заканчивается доступ")
+p.add_argument("--дней", type=int, default=7)
+p.set_defaults(func=cmd_доступ)
+
+p = sub.add_parser("рассылка", help="черновик письма студентам")
+p.add_argument("--тема", required=True)
+p.add_argument("--текст", required=True)
+p.add_argument("--отправить", action="store_true", help="отправить письма по-настоящему")
+p.set_defaults(func=cmd_рассылка)
+
+args = ap.parse_args()
+args.func(args)
